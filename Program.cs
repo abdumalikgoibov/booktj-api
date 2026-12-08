@@ -1,0 +1,36 @@
+using Dapper;
+using Npgsql;
+
+var builder = WebApplication.CreateBuilder(args);
+var cs = builder.Configuration.GetConnectionString("BooksDb");
+var app = builder.Build();
+
+app.MapGet("/books", async () =>
+{
+    using var conn = new NpgsqlConnection(cs);
+    return await conn.QueryAsync<Book>(
+        "SELECT id, title, author, price FROM books ORDER BY id");
+});
+
+app.Run();
+
+public class Book
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Author { get; set; } = "";
+    public decimal Price { get; set; }
+}
+
+/*
+🤔 Вопросы для размышления
+1.С какой команды начинается любой репозиторий?
+2.Как сообщить Git, за какими файлами и папками следить не нужно?
+3.В каком файле лежит пароль и что с этим файлом сделать?
+4.Как до коммита проверить, какие файлы в него попадут?
+*/
+
+//1.git init
+//2.dotnet new gitignore
+//3.v fayle appsettings.json i nelzya zagrujat parol v publichnom
+//4.git status
